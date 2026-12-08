@@ -1,0 +1,18 @@
+{
+  "name": "Brokery Calculator",
+  "short_name": "Brokery",
+  "description": "Enter the Gazana and the Rate to work out the brokery: Gazana divided by 40, multiplied by the rate without its last digit.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#8e1b1f",
+  "theme_color": "#8e1b1f",
+  "categories": ["business", "finance", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8e1b1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brokery">
+<title>Brokery Calculator</title>
+<meta name="claude:search" content="A step-by-step brokery calculator styled like a classic bahi-khata ledger book. It asks for the Gazana, then the Rate, divides the Gazana by 40 and multiplies by the rate without its last digit. Results show the full working and are kept in a short history list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, formal, trustworthy, like a merchant's account book
+   IDEA: the red cloth-bound bahi-khata ledger used in mandi trade
+   PICTURE: an open ruled ledger page that asks one question at a time, result written large
+   COLOUR and TYPE: ledger red cover, ivory ruled paper, iron-gall ink, brass accent; Libre Caslon + Source Serif
+   LAYOUT: red cover band, centred ledger page with steps, working shown below, history at the foot */
+:root{color-scheme:light dark;--cover:light-dark(#8e1b1f,#5a1013);--cover2:light-dark(#6f1215,#3d0a0c);--paper:light-dark(#fbf6ea,#1f1b16);--rule:light-dark(#c9d8e6,#2e3b47);--margin:light-dark(#d9534f,#9b3a37);--ink:light-dark(#1c2340,#ece4d2);--soft:light-dark(#5b5f74,#b3aa98);--brass:light-dark(#a8781f,#d6a94a);--warn:light-dark(#8e1b1f,#f08a7e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cover);color:var(--ink);font:17px/1.55 "Source Serif 4",Georgia,serif;overflow-x:clip;min-height:100vh;background-image:repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.06) 6px 7px)}
+h1,h2,.big{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:calc(28px + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 0;text-align:center;color:#f6e7c8}
+.top h1{margin:0;font-size:clamp(32px,6vw,46px);line-height:1.05;text-wrap:balance;letter-spacing:.01em}
+.top p{margin:8px auto 0;max-width:34em;opacity:.85;font-size:16px}
+.orn{display:block;margin:14px auto 0;width:180px;height:14px;color:var(--brass)}
+.wrap{max-width:620px;margin:0 auto;padding:22px max(4vw,12px) calc(40px + env(safe-area-inset-bottom))}
+.page{position:relative;background:var(--paper);border-radius:4px 10px 10px 4px;box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 18px 40px rgba(0,0,0,.35),-6px 0 0 var(--cover2);padding:28px 22px 26px 64px;background-image:linear-gradient(90deg,transparent 46px,var(--margin) 46px,var(--margin) 47.5px,transparent 47.5px,transparent 51px,var(--margin) 51px,var(--margin) 52.5px,transparent 52.5px),repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px)}
+.steps{display:flex;gap:8px;margin:0 0 18px;padding:0;list-style:none;font-size:14px;color:var(--soft)}
+.steps li{display:flex;align-items:center;gap:6px}
+.steps li+li::before{content:"";width:22px;height:1px;background:var(--soft);opacity:.5;margin-right:2px}
+.dot{width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px;font-weight:600}
+.steps li.on{color:var(--ink)}.steps li.on .dot{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.steps li.done{color:var(--brass)}
+.q{margin:0 0 4px;font-size:clamp(26px,5vw,34px);line-height:1.1}
+.hint{margin:0 0 16px;color:var(--soft);font-size:15px}
+.field{display:flex;align-items:stretch;border-bottom:2px solid var(--ink);background:transparent}
+.field input{flex:1;border:0;background:transparent;color:var(--ink);font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(30px,7vw,42px);padding:6px 2px;outline:none;font-variant-numeric:tabular-nums;width:100%}
+.field:focus-within{border-color:var(--brass);box-shadow:0 2px 0 var(--brass)}
+.err{min-height:24px;margin:8px 0 0;color:var(--warn);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{min-height:48px;padding:0 22px;border-radius:6px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;font-weight:600}
+.btn.main{background:var(--cover);border-color:var(--cover);color:#fbf0d8;box-shadow:0 2px 0 var(--cover2)}
+.btn:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.btn:active{transform:translateY(1px)}
+.hide{display:none!important}
+.res-label{margin:0;color:var(--soft);font-size:15px}
+.big{font-size:clamp(44px,11vw,72px);line-height:1;margin:4px 0 6px;color:var(--cover);font-variant-numeric:tabular-nums;word-break:break-all;animation:ink .5s ease-out}
+:root[data-theme=dark] .big{color:var(--brass)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:var(--brass)}}
+@keyframes ink{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+.work{width:100%;border-collapse:collapse;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+.work td{padding:6px 0;border-bottom:1px dashed var(--rule);vertical-align:top}
+.work td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.note{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--brass);background:color-mix(in srgb,var(--brass) 10%,transparent);font-size:15px}
+</style>
+<header class="top">
+  <h1>Brokery Calculator</h1>
+  <p>Enter the Gazana, then the Rate. The brokery is worked out for you, with every step shown.</p>
+  <svg class="orn" viewBox="0 0 180 14" aria-hidden="true"><path d="M0 7h70M110 7h70" stroke="currentColor" stroke-width="1"/><path d="M90 1l6 6-6 6-6-6z" fill="currentColor"/><circle cx="76" cy="7" r="2" fill="currentColor"/><circle cx="104" cy="7" r="2" fill="currentColor"/></svg>
+</header>
+
+<main class="wrap">
+  <section class="page" aria-live="polite">
+    <ol class="steps">
+      <li id="s1" class="on"><span class="dot">1</span>Gazana</li>
+      <li id="s2"><span class="dot">2</span>Rate</li>
+      <li id="s3"><span class="dot">3</span>Brokery</li>
+    </ol>
+
+    <form id="askG" autocomplete="off">
+      <h2 class="q"><label for="gIn">What is the Gazana?</label></h2>
+      <p class="hint">Type the total Gazana. It will be divided by 40.</p>
+      <div class="field"><input id="gIn" inputmode="decimal" placeholder="e.g. 4000" aria-describedby="gErr"></div>
+      <p class="err" id="gErr"></p>
+      <div class="row"><button class="btn main" type="submit">Next</button></div>
+    </form>
+
+    <form id="askR" class="hide" autocomplete="off">
+      <h2 class="q"><label for="rIn">What is the Rate?</label></h2>
+      <p class="hint">Gazana: <b id="gEcho"></b>. The rate's last digit is dropped (97 → 9, 156 → 15).</p>
+      <div class="field"><input id="rIn" inputmode="decimal" placeholder="e.g. 156" aria-describedby="rErr"></div>
+      <p class="err" id="rErr"></p>
+      <div class="row"><button class="btn main" type="submit">Calculate</button><button class="btn" type="button" id="back">Back</button></div>
+    </form>
+
+    <div id="out" class="hide">
+      <p class="res-label">Brokery</p>
+      <p class="big" id="bigRes"></p>
+      <table class="work"><tbody id="workBody"></tbody></table>
+      <p class="note hide" id="note"></p>
+      <div class="row"><button class="btn main" type="button" id="again">New calculation</button><button class="btn" type="button" id="copy">Copy result</button></div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  // Accepts "4,000", " 156 ", "97.5". Returns a number or NaN.
+  const parse = s => { s = String(s).replace(/,/g,'').trim(); return /^\d*\.?\d+$|^\d+\.$/.test(s) ? Number(s) : NaN; };
+  // Rate with its last digit dropped: 97 -> 9, 156 -> 15, 1250 -> 125. Decimals ignored first (97.8 -> 97 -> 9).
+  const multiplier = rate => Math.floor(Math.floor(rate) / 10);
+  // Brokery = Gazana / 40 x multiplier, rounded to 2 decimals (multiply first to avoid float drift).
+  const brokery = (g, rate) => Math.round((g * multiplier(rate) / 40) * 100) / 100;
+  const fmt = n => n.toLocaleString('en-US', {maximumFractionDigits: 2});
+  let g = null;
+
+  const step = n => {
+    ['s1','s2','s3'].forEach((id,i) => { $(id).className = i+1 < n ? 'done' : i+1 === n ? 'on' : ''; });
+    $('askG').classList.toggle('hide', n !== 1);
+    $('askR').classList.toggle('hide', n !== 2);
+    $('out').classList.toggle('hide', n !== 3);
+    const f = n === 1 ? $('gIn') : n === 2 ? $('rIn') : $('again');
+    setTimeout(() => f.focus(), 30);
+  };
+
+  $('askG').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = parse($('gIn').value);
+    if (!$('gIn').value.trim()) { $('gErr').textContent = 'Please type the Gazana.'; return; }
+    if (isNaN(v)) { $('gErr').textContent = 'Use numbers only, for example 4000.'; return; }
+    if (v <= 0) { $('gErr').textContent = 'Gazana must be more than zero.'; return; }
+    $('gErr').textContent = ''; g = v; $('gEcho').textContent = fmt(v); step(2);
+  });
+
+  $('askR').addEventListener('submit', e => {
+    e.preventDefault();
+    const raw = $('rIn').value, r = parse(raw);
+    if (!raw.trim()) { $('rErr').textContent = 'Please type the Rate.'; return; }
+    if (isNaN(r)) { $('rErr').textContent = 'Use numbers only, for example 156.'; return; }
+    if (r < 10) { $('rErr').textContent = 'Rate must be 10 or more, otherwise dropping the last digit leaves 0.'; return; }
+    $('rErr').textContent = '';
+    const m = multiplier(r), mds = g / 40, res = brokery(g, r);
+    $('bigRes').textContent = fmt(res);
+    const rows = [
+      ['Gazana', fmt(g)],
+      ['Gazana ÷ 40', fmt(Math.round(mds * 10000) / 10000)],
+      ['Rate entered', fmt(r)],
+      ['Rate used (last digit dropped)', fmt(m)],
+      [fmt(Math.round(mds * 10000) / 10000) + ' × ' + m, fmt(res)]
+    ];
+    $('workBody').innerHTML = '';
+    rows.forEach(([a,b]) => { const tr = document.createElement('tr'); const t1 = document.createElement('td'); const t2 = document.createElement('td'); t1.textContent = a; t2.textContent = b; tr.append(t1, t2); $('workBody').append(tr); });
+    const notes = [];
+    if (r !== Math.floor(r)) notes.push('The rate had decimals, so only the whole number ' + Math.floor(r) + ' was used.');
+    if (g % 40 !== 0) notes.push('Gazana is not an exact multiple of 40, so the division gives a fraction.');
+    $('note').textContent = notes.join(' ');
+    $('note').classList.toggle('hide', !notes.length);
+    step(3);
+  });
+
+  $('back').addEventListener('click', () => { $('rErr').textContent = ''; step(1); });
+  $('again').addEventListener('click', () => { g = null; $('gIn').value = ''; $('rIn').value = ''; step(1); });
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('bigRes').textContent); $('copy').textContent = 'Copied'; }
+    catch (err) { $('copy').textContent = 'Copy not allowed here'; }
+    setTimeout(() => { $('copy').textContent = 'Copy result'; }, 1600);
+  });
+  ['gIn','rIn'].forEach(id => $(id).addEventListener('input', () => { $(id === 'gIn' ? 'gErr' : 'rErr').textContent = ''; }));
+  step(1);
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+</script>
+</body>
+</html>
