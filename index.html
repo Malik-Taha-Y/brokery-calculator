@@ -46,6 +46,7 @@ button,input{font:inherit}
 .steps li.done{color:var(--brass)}
 .q{margin:0 0 4px;font-size:clamp(26px,5vw,34px);line-height:1.1}
 .hint{margin:0 0 16px;color:var(--soft);font-size:15px}
+#askG .q{margin-bottom:16px}
 .field{display:flex;align-items:stretch;border-bottom:2px solid var(--ink);background:transparent}
 .field input{flex:1;border:0;background:transparent;color:var(--ink);font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(30px,7vw,42px);padding:6px 2px;outline:none;font-variant-numeric:tabular-nums;width:100%}
 .field:focus-within{border-color:var(--brass);box-shadow:0 2px 0 var(--brass)}
@@ -82,7 +83,6 @@ button,input{font:inherit}
 
     <form id="askG" autocomplete="off">
       <h2 class="q"><label for="gIn">What is the Gazana?</label></h2>
-      <p class="hint">Type the total Gazana. It will be divided by 40.</p>
       <div class="field"><input id="gIn" inputmode="decimal" placeholder="e.g. 4000" aria-describedby="gErr"></div>
       <p class="err" id="gErr"></p>
       <div class="row"><button class="btn main" type="submit">Next</button></div>

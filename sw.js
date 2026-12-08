@@ -1,5 +1,5 @@
 // Brokery Calculator service worker: keeps the app working offline.
-const CACHE = 'brokery-v1';
+const CACHE = 'brokery-v2';
 const CORE = [
   './',
   './index.html',
