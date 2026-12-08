@@ -1,5 +1,5 @@
 // Brokery Calculator service worker: keeps the app working offline.
-const CACHE = 'brokery-v2';
+const CACHE = 'brokery-v3';
 const CORE = [
   './',
   './index.html',
@@ -22,20 +22,28 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Cache first for everything (app files and Google Fonts), network as fallback,
-// and any new successful response is saved for next time.
+// Pages (HTML): network first so updates show at once; saved copy only when offline.
+// Other files (icons, fonts): cache first, saved after the first download.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request).then(hit => {
-      if (hit) return hit;
-      return fetch(e.request).then(res => {
-        if (res && (res.ok || res.type === 'opaque')) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
-        }
+  const isPage = e.request.mode === 'navigate' || (e.request.headers.get('accept') || '').includes('text/html');
+  if (isPage) {
+    e.respondWith(
+      fetch(e.request, {cache: 'no-store'}).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put('./index.html', copy));
         return res;
-      }).catch(() => caches.match('./index.html'));
-    })
+      }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+  e.respondWith(
+    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+      if (res && (res.ok || res.type === 'opaque')) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy));
+      }
+      return res;
+    }))
   );
 });
